@@ -453,11 +453,12 @@ export function createCaravan() {
       const reach = (REACH / quick) * Math.min(1.15, lerp(road.scale, f) ** (DEPTH - 1));
       const done = t / road.Ttot;
       let seen = gate < 0 || c.n === 0 ? 1 : smooth(gate, gate + 40, f);
-      let edge = 1 - smooth(xMax - 40, xMax - 6, x);
+      // (on the tall painting they walk on along the skyline and out of the screen's right side, as they
+      // came in on the left: they do not thin out before its edge)
+      let edge = kind === 'tall' ? 1 : 1 - smooth(xMax - 40, xMax - 6, x);
       if (kind === 'tall') {
-        // there the road goes out of sight over the crest of a dune, and comes back from behind another:
-        // the camels sink behind it and rise again (they do not thin out in plain sight), and where the
-        // words stand over the far end of the road, they are gone before they reach them
+        // where a road there goes out of sight behind a dune, the camels sink behind it (they do not thin
+        // out in plain sight); where words stand over its far end, they are gone before they reach them
         seen *= vis;
         vis = vis > 0.01 ? 1 : 0;
         edge *= 1 - smooth(stopAt - 70, stopAt - 20, f);
@@ -514,7 +515,8 @@ export function createCaravan() {
       const step = Math.max(0.5, (0.45 * rx) / (dsImg * k)); // footprints about 0.45 of their width apart
       const vis = smooth(0.3, 0.95, p[2]);
       const seen = gate < 0 || c.n === 0 ? 1 : smooth(gate, gate + 40, f);
-      let edge = 1 - smooth(xMax - 150, xMax - 10, p[0]); // a long fade: the band must not end in a cap at the edge
+      // a long fade: the band must not end in a cap at the edge (the tall painting: it goes on out of the screen with them)
+      let edge = kind === 'tall' ? 1 : 1 - smooth(xMax - 150, xMax - 10, p[0]);
       if (kind === 'tall') edge *= 1 - smooth(stopAt - 90, stopAt - 25, f);
       const far = 0.55 + 0.45 * smooth(0.15, 0.75, s); // farther: narrower (rx) and fainter
       const fromHere = c.n === 0 ? smooth(from - 1, from + 1, t) : 1;
@@ -963,9 +965,9 @@ export function createCaravan() {
       why = null;
       let last = -1;
       const lead = Math.floor(at(road.lead0));
-      // (on the tall painting a camel's box is as large as the camel is there — the far road runs close
-      // under the wordmark, where they are a few px tall — and only the far road is asked about here:
-      // see below)
+      // (on the tall painting a camel's box is as large as the camel is there, and only a road beyond
+      // where the near one goes out of sight is asked about here — the present route has none: it stays
+      // on the near skyline and walks out of the picture; see below)
       let after = -1;
       road.pts.forEach(([x, y, v], i) => {
         if (i % 3 || v < 0.05 || (tall && i <= road.sinks)) return;
@@ -992,8 +994,8 @@ export function createCaravan() {
         // some moment (the words are known frame by frame: `words`), that part of it is not drawn:
         // it passes behind the line as behind a wall, never over or under a letter. And it stays as
         // painted where, with the words at their lowest, half or more of the painted caravan would
-        // be hidden (no size the page lays out itself: a guard). On the far road the words (the
-        // wordmark, over the city) end the walk early: `stopAt`.
+        // be hidden (no size the page lays out itself: a guard). On a far road past a dune (the
+        // present route has none), words over it would end the walk early: `stopAt`.
         const rear = Math.floor(at(road.lead0 - road.first[road.first.length - 1].off));
         let hid = 0, all = 0;
         for (let i = rear; i <= lead; i += 3) {
