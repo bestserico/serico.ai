@@ -30,7 +30,7 @@ type Cell = (typeof BODIES.cells)[number];
 type Kind = 'wide' | 'tall';
 const BASE = '/hero/caravan/';
 
-type Road = { pts: Pt[]; scale: number[]; T: number[]; n: number; total: number; Ttot: number; lead0: number; gapT: number; first: Member[]; rise: number; unit: number; gap1: number; sinks: number };
+type Road = { pts: Pt[]; scale: number[]; T: number[]; n: number; total: number; Ttot: number; lead0: number; gapT: number; first: Member[]; rise: number; unit: number; gap1: number; sinks: number; far: number; nearEnd: number; cycle: number };
 type Member = { off: number; body: number; at?: number[]; step?: number; lamp0?: number[] };
 type Team = { n: number; t: number; grand: boolean };
 type Walker = { i: number; t: number; f: number; x: number; y: number; s: number; face: number; narrow: number; legs: number; reach: number; hold: number; lamp0?: number[]; body: number; light: number; seen: number; grand: boolean; cell: Cell; c: Team };
@@ -41,6 +41,17 @@ type Mote = { x: number; y: number; vx: number; vy: number; life: number; max: n
 const SPEED = 12; // image px per second for a camel at full size (scale 1)
 const DEPTH = 0.3; // farther camels go slower on screen, by scale^DEPTH (less than in proportion: the far road would drag)
 const HIDDEN_RUSH = 3; // out of sight (behind a dune), they walk this many times faster
+// (The tall painting) The road goes on past the near skyline: out of the picture on the right, round
+// behind the dunes, and up the lit road far off to the city. A camel that has walked out of the screen's
+// right side comes up from behind the dune at the foot of that far road FAR_AFTER seconds later (the rest
+// of the way out there and behind the dunes is skipped: it would be a long wait). EXIT_AIR: how far past
+// the screen's right edge (picture px) a camel's lantern and hindquarters are out of sight too.
+const FAR_AFTER = 3;
+const EXIT_AIR = 40;
+// ... far off, the camels are drawn larger than the distance would make them (route.json), so they can
+// be told for camels on a phone; they walk at a pace in proportion to that size (the same unhurried
+// steps as near by), and their light is fainter
+const FAR_LIGHT = 0.6;
 const NEXT_AT = 0.52; // the next caravan sets out when this one's leader has done this share of its time on the road
 // ... but the first one to follow the painted caravan (the first grand one) sets out this many seconds
 // after the page's caravan has appeared: it is over the ridge some 3 s after that (later where the
@@ -304,11 +315,18 @@ export function createCaravan() {
   let heraldAt = 0; // where on the road the light shows: clear of the words, so it is never cut by them
   let xMax = 1e9; // the picture's right edge on screen, at the drift's widest (image px)
   let stopAt = 1e9; // (the tall painting) where along the road the words end the walk
+  // (the tall painting) a camel's own time on the road when it has walked out of the screen's right
+  // side, and how much of the road after that is skipped (in its time): see FAR_AFTER. Set in setup.
+  let exitT = 1e9, skip = 0;
+  // where a camel is on the road (its time there) after walking for `t`, and back
+  const wayAt = (t: number) => (t > exitT ? t + skip : t);
+  const wayBack = (t: number) => (t >= exitT + skip ? t - skip : Math.min(t, exitT));
   let clock = 0;
   let road: Road = null!;
 
   function build(r: (typeof route)[Kind]) {
-    const n = 1500;
+    // (a sample every 0.82 px or so of road: the tall road, which runs on to the far road, has more of them)
+    const n = Math.max(1500, Math.round(trace(r.pts, 1500).total / 0.82));
     const { pts, total } = trace(r.pts, n);
     const ds = total / (n - 1);
     // How large a camel is at each point: by how far below the horizon it stands — or, where the
@@ -316,12 +334,6 @@ export function createCaravan() {
     // point says. `unit`: how much larger the painted camels are there than the bodies' own size.
     const unit = r.unit ?? 1;
     const scale = pts.map((p) => (p.length > 3 ? p[3] : clamp((p[1] - r.horizon) / (r.near - r.horizon), 0.12, 1.15)) * unit);
-    const T = [0];
-    for (let i = 1; i < n; i++) {
-      const s = (scale[i] + scale[i - 1]) / 2;
-      const v = SPEED * s ** DEPTH * ((pts[i][2] + pts[i - 1][2]) / 2 > 0.05 ? 1 : HIDDEN_RUSH);
-      T.push(T[i - 1] + ds / v);
-    }
     const near = (x: number, y: number) => {
       let best = 0, bd = 1e9;
       pts.forEach((p, i) => {
@@ -330,10 +342,23 @@ export function createCaravan() {
       });
       return best;
     };
-    const gapT = (kind === 'tall' ? 43 : 25) / SPEED;
-    // The painted caravan: each camel's own place on the road (as a time behind its leader) and its body.
+    // The painted caravan: each camel's own place on the road and its body.
     const cells = bodies.cells;
     const spots: { j: number; at: number[]; lamp?: number[] }[] = r.painted ? r.painted.map((q) => ({ j: q.body, at: q.at, lamp: q.lamp })) : cells.map((c, j) => ({ j, at: c.painted }));
+    // where, past the painted caravan, the road first goes out of sight (or its end)
+    const lead = Math.max(...spots.map((q) => near(q.at[0], q.at[1])));
+    const gone = pts.findIndex((p, i) => i > lead && p[2] < 0.05);
+    const sinks = gone < 0 ? n - 1 : gone;
+    // (the tall painting) past that, the road is far off: there the camels walk in proportion to their
+    // size, not by DEPTH (it is a short road, and they are drawn larger than the distance makes them)
+    const far = kind === 'tall' ? sinks : n;
+    const T = [0];
+    for (let i = 1; i < n; i++) {
+      const s = (scale[i] + scale[i - 1]) / 2;
+      const v = SPEED * s ** (i > far ? 1 : DEPTH) * ((pts[i][2] + pts[i - 1][2]) / 2 > 0.05 ? 1 : HIDDEN_RUSH);
+      T.push(T[i - 1] + ds / v);
+    }
+    const gapT = (kind === 'tall' ? 43 : 25) / SPEED;
     const painted = spots.map((q) => ({ ...q, T: T[near(q.at[0], q.at[1])] })).sort((a, b) => b.T - a.T);
     const lead0 = painted[0].T;
     // (each stands mid-stride as it is painted, legs apart: its step starts from there)
@@ -344,10 +369,15 @@ export function createCaravan() {
     // sets out: SECOND_AT seconds after the page's caravan appears — or, where the road comes in from
     // outside the picture (`enter`), so that it is just out of the picture as the page opens.
     const gap1 = r.enter != null ? lead0 - T[Math.max(0, pts.findIndex((p) => p[0] >= r.enter!))] : lead0 + SECOND_AT - FADE_IN - SET_OFF / 2;
-    // where, past the painted caravan, the road first goes out of sight (or its end)
-    const lead = near(painted[0].at[0], painted[0].at[1]);
-    const gone = pts.findIndex((p, i) => i > lead && p[2] < 0.05);
-    return { pts, scale, T, n, total, Ttot: T[n - 1], lead0, gapT, first, rise, unit, gap1, sinks: gone < 0 ? n - 1 : gone };
+    // (the tall painting) the near road's end: its last point in full sight, past the picture's right
+    // edge. A new caravan sets out every NEXT_AT of the time it takes to walk the road up to there (the
+    // far road is not counted: it is walked while the next caravan is on the near one)
+    let nearEnd = n - 1;
+    if (kind === 'tall') {
+      const last = r.pts.findIndex((p, i) => i > 0 && p[2] < 0.05 && r.pts[i - 1][2] > 0.5 && near(p[0], p[1]) > lead) - 1;
+      if (last >= 0) nearEnd = near(r.pts[last][0], r.pts[last][1]);
+    }
+    return { pts, scale, T, n, total, Ttot: T[n - 1], lead0, gapT, first, rise, unit, gap1, sinks, far, nearEnd, cycle: NEXT_AT * T[nearEnd] };
   }
 
   function at(t: number) {
@@ -410,13 +440,14 @@ export function createCaravan() {
   function caravans() {
     const out: Team[] = [];
     const { Ttot } = road;
-    const every = NEXT_AT * Ttot;
+    const every = road.cycle;
     const first = firstAt();
     const span = Ttot + 20 * road.gapT;
     if (first < span) out.push({ n: 0, t: first, grand: false });
     const c1 = first - firstGap(); // number 1's own time on the road (negative: still to come)
     const last = Math.floor((c1 + HERALD) / every);
-    for (let j = Math.max(0, last - 2); j <= last; j++) {
+    // (on the tall painting a caravan is still on the far road when two or three more have set out)
+    for (let j = Math.max(0, last - (kind === 'tall' ? 4 : 2)); j <= last; j++) {
       const t = c1 - j * every;
       if (t >= -HERALD && t < span) out.push({ n: j + 1, t, grand: (j + 1) % 2 === 1 });
     }
@@ -428,8 +459,9 @@ export function createCaravan() {
     const team = roster(c.n, c.grand);
     const handover = c.n === 0 ? smooth(0, FADE_IN, clock) : 1;
     team.forEach((m, i) => {
-      const t = c.t - m.off;
-      if (t < 0 || t > road.Ttot) return;
+      const walk = c.t - m.off; // how long it has walked
+      const t = wayAt(walk); // ... and where on the road that has brought it (its time there)
+      if (walk < 0 || t > road.Ttot) return;
       const f = at(t);
       let [x, y, vis] = lerp(road.pts, f);
       // the painted camels start exactly where they are painted, and ease onto the road line
@@ -448,9 +480,10 @@ export function createCaravan() {
       const narrow = Math.max(0.3, Math.abs(turn)) * (1 - hold) + hold;
       // each camel in its own step (a smaller one a little quicker), by the time it has walked
       const quick = Math.sqrt(20 / bodies.cells[m.body].height);
-      const legs = t * CADENCE * quick + (m.step ?? i * 0.37);
+      const legs = walk * CADENCE * quick + (m.step ?? i * 0.37);
       // far off they cover more of their own length a second (DEPTH): a longer step, as far as a leg goes
-      const reach = (REACH / quick) * Math.min(1.15, lerp(road.scale, f) ** (DEPTH - 1));
+      // (on the tall painting's far road they walk in proportion to their size: the same step as near by)
+      const reach = (REACH / quick) * Math.min(1.15, lerp(road.scale, f) ** ((f > road.far ? 1 : DEPTH) - 1));
       const done = t / road.Ttot;
       let seen = gate < 0 || c.n === 0 ? 1 : smooth(gate, gate + 40, f);
       // (on the tall painting they walk on along the skyline and out of the screen's right side, as they
@@ -463,7 +496,9 @@ export function createCaravan() {
         vis = vis > 0.01 ? 1 : 0;
         edge *= 1 - smooth(stopAt - 70, stopAt - 20, f);
       }
-      const body = vis * edge * smooth(0.17, 0.32, s) * Math.min(1, seen * 1.4);
+      // (the tall painting) at the city the camel fades into the lights a moment before its lantern does
+      const home = kind === 'tall' ? 1 - smooth(road.Ttot - 6, road.Ttot - 2.5, t) : 1;
+      const body = vis * edge * home * smooth(0.17, 0.32, s) * Math.min(1, seen * 1.4);
       const light = vis * edge * Math.min(1, seen * 2) * (1 - smooth(0.965, 1, done)) * handover;
       list.push({ i, t, f, x, y, s, face, narrow, legs, reach, hold, lamp0: m.lamp0, body, light, seen, grand: c.grand, cell: bodies.cells[m.body], c });
     });
@@ -488,8 +523,10 @@ export function createCaravan() {
     const team = roster(c.n, c.grand);
     const B = c.grand ? BEAM.grand : BEAM.plain;
     const norm = B.gain / BEAM.grand.gain;
-    const head = Math.min(c.t, road.Ttot); // the leader
-    const tail = c.t - team[team.length - 1].off; // the last camel
+    // (the times on the road where they are: see wayAt)
+    const head = Math.min(wayAt(c.t), road.Ttot); // the leader
+    const tailWalk = c.t - team[team.length - 1].off; // how long the last camel has walked ...
+    const tail = wayAt(tailWalk); // ... and where that has brought it
     // the painted caravan lights up as it sets off, and lights none of the road behind where it stood
     const from = c.n === 0 ? road.lead0 - team[team.length - 1].off : 0;
     const start = c.n === 0 ? smooth(0, FADE_IN, clock) : 1; // with the patches: where the painted lanterns' glow was
@@ -504,8 +541,10 @@ export function createCaravan() {
     const left = (behind: number) => (behind <= 0 ? 1 : (1 - smooth(B.fade * 0.2, B.fade, behind)) * (0.3 + 0.7 * Math.exp(-((behind / 6) ** 2))));
     let f = at(head);
     while (f >= 0) {
-      const t = lerp(road.T, f);
-      const behind = tail - t;
+      let t = lerp(road.T, f);
+      // (the stretch no camel walks — the tall painting's, out of sight: see FAR_AFTER — is passed over)
+      if (t > exitT && t < exitT + skip) (f = at(exitT)), (t = exitT);
+      const behind = tailWalk - wayBack(t);
       if (behind > B.fade || t < from - 0.5) break;
       const trail = left(behind);
       const s = lerp(road.scale, f);
@@ -518,7 +557,7 @@ export function createCaravan() {
       // a long fade: the band must not end in a cap at the edge (the tall painting: it goes on out of the screen with them)
       let edge = kind === 'tall' ? 1 : 1 - smooth(xMax - 150, xMax - 10, p[0]);
       if (kind === 'tall') edge *= 1 - smooth(stopAt - 90, stopAt - 25, f);
-      const far = 0.55 + 0.45 * smooth(0.15, 0.75, s); // farther: narrower (rx) and fainter
+      const far = (0.55 + 0.45 * smooth(0.15, 0.75, s)) * (f > road.far ? FAR_LIGHT : 1); // farther: narrower (rx) and fainter
       const fromHere = c.n === 0 ? smooth(from - 1, from + 1, t) : 1;
       // the leader's own footprint fades in over its first steps, so the band starts soft under it
       const lead = smooth(0, 1.5, head - t + 0.4);
@@ -918,7 +957,7 @@ export function createCaravan() {
       return on && ready();
     },
     get state() {
-      const r = road && { Ttot: road.Ttot, lead0: road.lead0, every: NEXT_AT * road.Ttot, second: SECOND_AT, xMax, firstArrives: FADE_IN + SET_OFF / 2 + road.Ttot - road.lead0 };
+      const r = road && { Ttot: road.Ttot, lead0: road.lead0, every: road.cycle, exitT, skip, second: SECOND_AT, xMax, firstArrives: FADE_IN + SET_OFF / 2 + road.Ttot - road.lead0 };
       // (only asked when it walks: asking loads the pictures)
       return { on, ready: on && ready(), kind, why, gate, rear: rearAt, ...r };
     },
@@ -966,8 +1005,8 @@ export function createCaravan() {
       let last = -1;
       const lead = Math.floor(at(road.lead0));
       // (on the tall painting a camel's box is as large as the camel is there, and only a road beyond
-      // where the near one goes out of sight is asked about here — the present route has none: it stays
-      // on the near skyline and walks out of the picture; see below)
+      // where the near one goes out of sight is asked about here: the far road, close by the wordmark;
+      // see below)
       let after = -1;
       road.pts.forEach(([x, y, v], i) => {
         if (i % 3 || v < 0.05 || (tall && i <= road.sinks)) return;
@@ -994,8 +1033,8 @@ export function createCaravan() {
         // some moment (the words are known frame by frame: `words`), that part of it is not drawn:
         // it passes behind the line as behind a wall, never over or under a letter. And it stays as
         // painted where, with the words at their lowest, half or more of the painted caravan would
-        // be hidden (no size the page lays out itself: a guard). On a far road past a dune (the
-        // present route has none), words over it would end the walk early: `stopAt`.
+        // be hidden (no size the page lays out itself: a guard). On the far road (beside the
+        // wordmark), words over it would end the walk early: `stopAt`.
         const rear = Math.floor(at(road.lead0 - road.first[road.first.length - 1].off));
         let hid = 0, all = 0;
         for (let i = rear; i <= lead; i += 3) {
@@ -1009,6 +1048,22 @@ export function createCaravan() {
         if (on) why = null;
         if (after > 0) stopAt = after;
         last = -1;
+        // Where a camel has walked out of the screen's right side (with its lantern: EXIT_AIR), it goes
+        // on from just before the far road comes into sight, so that it comes up there FAR_AFTER seconds
+        // later. (Where the whole picture is seen, from the near road's end, out of the picture.)
+        const out = Math.min(xMax + EXIT_AIR, road.pts[road.nearEnd][0]);
+        let e = lead;
+        while (e < road.nearEnd && road.pts[e][0] < out) e++;
+        const up = road.pts.findIndex((p, i) => i > road.sinks && p[2] > 0.05);
+        exitT = 1e9;
+        skip = 0;
+        if (up > 0) {
+          exitT = road.T[e];
+          skip = Math.max(0, road.T[up] - FAR_AFTER - exitT);
+        }
+      } else {
+        exitT = 1e9;
+        skip = 0;
       }
       gate = last < 0 ? -1 : Math.max(road.rise, last + 6);
       const underWay = firstAt() - firstGap() + HERALD > early; // number 1's light already showing
