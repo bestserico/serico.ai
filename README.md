@@ -1,6 +1,6 @@
 # Serico 个人主页
 
-这是 Serico 的中英双语个人主页。读者主要是做外贸、做企业、想用 AI 提效、自己不写代码的老板：看完应当带走一套完整的思路（哪些活值得交给机器、怎么挑第一步、人留在哪、哪些事不交给 AI），并记住 Serico 这个名字。页面只讲思路，不讲做法：工具名、模型名、提示词、系统怎么搭、怎么维护，一个字都不写；站主现在没有对外的落地项目，也不能写得像在接单。仓库里已有可运行的 Astro 静态站，可以直接在现有页面上调整设计。[English](https://serico.ai/) · [中文首页](https://serico.ai/zh/) · [源码仓库](https://github.com/bestduijin/bestduijin.github.io)
+这是 Serico 的中英双语个人主页。读者主要是做外贸、做企业、想用 AI 提效、自己不写代码的老板：看完应当带走一套完整的思路（哪些活值得交给机器、怎么挑第一步、人留在哪、哪些事不交给 AI），并记住 Serico 这个名字。页面只讲思路，不讲做法：工具名、模型名、提示词、系统怎么搭、怎么维护，一个字都不写；站主现在没有对外的落地项目，也不能写得像在接单。仓库里已有可运行的 Astro 静态站，可以直接在现有页面上调整设计。[English](https://serico.ai/) · [中文首页](https://serico.ai/zh/) · [源码仓库](https://github.com/bestserico/serico.ai)
 
 ## 页面要讲什么
 
@@ -73,8 +73,8 @@
 准备 Git、Node.js（项目声明最低版本为 22.23.4）和 npm。首次接手时运行：
 
 ```bash
-git clone https://github.com/bestduijin/bestduijin.github.io.git
-cd bestduijin.github.io
+git clone https://github.com/bestserico/serico.ai.git
+cd serico.ai
 npm ci
 npm run dev
 ```
@@ -111,7 +111,7 @@ npm run preview
 - [ ] 只用 Tab 和 Enter 就能切换语言、走到分工表的五个工序名并让视频跳过去，并能看清当前焦点。
 - [ ] 演示视频播到哪道工序，分工表亮哪一行；点第 4 行，视频落在第 9 秒（第 4 道开头），原来在播就接着播、暂停就还停着。开「减少动态效果」刷新，表是普通的静态表。
 - [ ] 首屏三个数字各点一次（也用 Tab 走到再回车），分别到「情形」「四步思路」「演示视频」，前两段大标题上面留着空、不贴顶，演示那段大标题和视频一起进屏幕。
-- [ ] 页面和生成的 HTML 里搜不到 `bestduijin`、`foreign trade`、「科班」「读作」`Say it`、`trained programmer`。
+- [ ] 页面和生成的 HTML 里搜不到 `foreign trade`、「科班」「读作」`Say it`、`trained programmer`。
 - [ ] 切换系统深浅色，页面都是深色，正文与链接清晰可辨。首屏的字压在插画上仍然看得清；往下滚，丝线跟着画出来，不压任何字、视频和按钮，最后停在 serico；首屏和演示视频各点一次「暂停」都会停、按钮变「播放」。开启「减少动态效果」并刷新，两处都不自己动。
 - [ ] 查看生成的 HTML，中文页的 `lang` 为 `zh-Hans`，英文页为 `en`；两页的描述使用各自语言，canonical 链接指向各自的正式地址，`x-default` 指向英文 `/`，`og:locale` 分别是 `en_US`、`zh_CN`。
 
