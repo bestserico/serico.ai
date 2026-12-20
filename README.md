@@ -1,122 +1,77 @@
-# Serico 个人主页
+# serico.ai
 
-这是 Serico 的中英双语个人主页。读者主要是做外贸、做企业、想用 AI 提效、自己不写代码的老板：看完应当带走一套完整的思路（哪些活值得交给机器、怎么挑第一步、人留在哪、哪些事不交给 AI），并记住 Serico 这个名字。页面只讲思路，不讲做法：工具名、模型名、提示词、系统怎么搭、怎么维护，一个字都不写；站主现在没有对外的落地项目，也不能写得像在接单。仓库里已有可运行的 Astro 静态站，可以直接在现有页面上调整设计。[English](https://serico.ai/) · [中文首页](https://serico.ai/zh/) · [源码仓库](https://github.com/bestserico/serico.ai)
+Source of [serico.ai](https://serico.ai/), Serico's personal homepage. The English page is at
+[`/`](https://serico.ai/) and the Chinese page at [`/zh/`](https://serico.ai/zh/) ([中文](https://serico.ai/zh/)).
+Both pages are rendered by the same component; their words come from `src/copy.ts`.
 
-## 页面要讲什么
+## Stack
 
-英文在 `/`，中文在 `/zh/`，两页共用布局（2026-11-25 起英文是默认语言；以前的英文地址 `/en/` 会跳到 `/`，是 `astro.config.mjs` 里的 `redirects`）。首屏右上角提供语言切换。浏览器语言和当前页不一样时（按 `navigator.languages` 从前往后，取第一个本站有的：`en*` 算英文，`zh*` 算中文），右上角语言链接下面会出一条小提示「本页有中文版 · 切换」（繁体浏览器显示「本頁有簡體中文版」，英文浏览器在中文页显示「This page is available in English」），只提示、不自动跳转；点关闭、按 Esc 或手动点右上角语言链接以后，这台浏览器就不再提示（用键盘关掉时焦点回到右上角的语言链接，用鼠标点关闭不动焦点）（记在 `localStorage` 的 `serico:lang-hint`）。提示文案在 `src/copy.ts` 的 `hints`，逻辑在 [src/scripts/hint.ts](src/scripts/hint.ts)。2026-11-26 起，首屏大标题是站主定的两行（第二轮，中文「Serico。电商人。」「生意难题进，赚钱的 AI 系统出。」，英文 `Serico. Ecommerce.` 和 `Business problems in. Profitable AI systems out.`；`<head>` 的描述是这两行连起来），去掉了读音和三句自述。只讲能力，不讲给哪家公司搭过什么系统。首屏的三个数字是站主本人给的，改之前先问站主。
+- [Astro](https://astro.build/) static site (`astro` 7.4.12), plain TypeScript in the browser, no UI framework.
+- Fonts are self-hosted through [Fontsource](https://fontsource.org/): Bodoni Moda (the name Serico only),
+  DM Serif Display (large type) and Hanken Grotesk (body text). They are served from the site itself.
+- Published to GitHub Pages on the custom domain `serico.ai`.
 
-站主定稿的自述放在页面最后的「名字的来历」里，请保留原文：
+## Run locally
 
-> 名字取意于丝绸。
->
-> 过去，丝绸把东方的好东西带向世界；
->
-> 今天，我分享自己做产品、做生意、探索新工具的经历。
+Requires Node.js 22.23.4 or later (`engines` in `package.json`).
 
-| 从上到下 | 访客看到的内容 |
-| --- | --- |
-| 首屏 | 背景是一幅插画：夜里的沙漠和驼队，天上流过一条条发光的丝带，一路连到远处的城市（丝绸之路变成网络）。上面有程序画的光：光点顺着丝带流、星星闪、偶尔有流星、驼队沿金色的路走向远处的城（见下面「首屏的驼队动画」）、城市的光在呼吸，整幅画缓慢推近。前面是 Serico 字标（Bodoni Moda 斜体）、两行大标题（DM Serif Display 正体，和字标靠字体、大小、间距拉开。两行分主次：第一行是署名（「Serico。电商人。」），字号是第二行的 62%（手机 21px），颜色轻半档（80% 的字色）、字距略放开；第二行是主角，一进一出：生意难题进、赚钱的 AI 系统出。每行在停顿处分成两半（`Page.astro` 的 `halves`，中文在第一个逗号或句号后，英文在第一个句号后），两半是一行可折的弹性排列：同一行时中间是固定的停顿空隙（英文 0.65em，中文逗号后再加 0.12em），手机上放不下就只在这里折行，别处不断。1024 宽及以上两行各占一行，第二行字号跟着屏宽变（英文 3.7vw，1024 宽 40px、1440 宽约 53px、最大 60px，右边留出空；中文 4vw，1440 宽约 58px、最大 64px）；手机第二行英文 7.6vw（390 宽约 29.6px）、中文 8.4vw（390 宽约 32.8px）。中文页的大字（两行、三个数字、各段大标题）用宋体粗体，只用系统里真有的粗体（`font-synthesis-weight: none`，没有粗体的系统就保持常规，不让浏览器硬描粗）；中文页的 DM Serif Display 缩到 94%（英文页 98%），和粗宋体墨量、大小相称。「→」是画出来的箭头（和数字一样粗），读屏仍读「→」。字再大，上面的字标就会被顶进最亮的丝带里，对比度不够；字标后面因此多了一圈贴身的暗晕。窄于 1024 时字标和两行之间留得更宽（手机 60–72px、平板 88px 起），驼队就在这道空里走，不夹在窄缝里、也不从字母背后穿过；竖屏时整幅画是照这道空摆的（见下面「首屏的驼队动画」里「手机竖屏」一条）；1024 及以上驼队照常走（`data-caravan` 为 `walks`），改两行的大小或位置以后要重新确认）、三个数字。每个数字右边同一基线上一个小标签（电商 / 效率 / 流程，英文 ecommerce / efficiency / workflows；英文手机 14px、宽屏 16px，中文 15–17px），整个数字是页内链接，从左到右等于页面从上到下：点了平滑滚到对应那段（15 年 → 情形，5 小时 → 5 分钟 → 四步思路，6 套 → 演示视频；目标是那段大标题的 id，`copy.ts` 的 `figures[].to`；演示那段落点贴近大标题，让视频一起进屏幕），开了「减少动态效果」直接跳。小标签后面一个很小的「↓」（读屏不读），平时低调；鼠标移上去或键盘聚焦时，它和数字上面那条细线一起亮。手机上首屏撑满一屏、三个数字竖排。首屏动画的暂停按钮写明「暂停动画 / 播放动画」（英文 Pause motion / Play motion），1024 宽及以上在首屏右下角、和三个数字同一高度，更窄时在三个数字下面靠右；驼队动画也归它管，按钮的类名和 `data-` 属性不要改。右上角只留语言链接（和语言提示），后面垫了一片很淡的暗晕、字带一圈柔和暗影，压在亮丝带上也不低于 4.5:1。 |
-| 情形 | 左边一句大标题「生意做久了，拖慢人的往往不是大事。」，右边三条读者认得出的日常消耗，每条一句小标题加两句说明，条与条之间一条细线；不编号、不用卡片、不加图标。全页最轻的一段。 |
-| 整套思路 | 一句大标题，下面四行：序号 01–04、步骤名、一段说明，行与行之间一条细线；不用卡片、不用图标。 |
-| 演示视频 + 分工表 | 一句标题、一句引导语（右边同一行、对齐版心右边是视频的暂停钮；窄于 52rem 时暂停钮在视频正下方左侧，把右边页边让给丝线），一个细边画框里放 15 秒循环的演示视频：深色「自动化运营台」跑一轮自动选品 → 修图 → 写介绍 → 上架 → 分析（每道 3 秒；商品和数字是编的），滚到这里才播，也才开始下载（停在页面顶部时一个字节都不下）。视频下面一张五行的表：工序 / 原来靠人怎么耗 / 现在机器做什么 / 人留着管什么。**表跟着视频走**：播到哪道工序，那一行的序号变成丝带的渐变色（玫瑰 → 金 → 青）、行左边版心外沿亮一条 2px 的竖向渐变短线、文字用最亮的字色，其余四行退一档但照样读得清（≥ 4.5:1），切换约 200ms；鼠标移上去整行同样提亮、序号变渐变、指针是手形；点某一行（工序名是真按钮，键盘能到），视频跳到那一道的开头，播放 / 暂停不变。当前行用 `aria-current="step"` 标出，不做实时播报。开了「减少动态效果」或没有脚本时就是一张没有亮行的普通表。窄于 52rem（平板竖放、手机）时表改成一道一段：每行左边窄栏一个短标签（原来 / 机器 / 人，英文 Before / Machine / Person，`copy.ts` 的 `demo.short`；读屏仍读完整的列名），内容在右边；视频在这一段里吸在屏幕顶上（后面垫一条不透明的夜色，字不会从后面透出来），读五道工序时一直看得见，读完这一段跟着松开；暂停钮紧跟在视频下面靠左，不吸顶。用键盘往回走（Shift+Tab）到上面的工序时，工序停在吸顶视频的下面，不会被它挡住（`.roles li` 的 `scroll-margin-top`）。表下面一句「外贸里常见的重复活（多语种资料和报价单、询盘初步归类、发货前核对单证），拆法一样」（正文字号），再一句小一档的「仅作演示」。英文表的工序名和视频画面里一样：Source、Retouch、Describe、List、Analyse。 |
-| 有三件事，我不交给 AI | 前面留一大段空，一句大标题，下面三栏短文（手机上竖排），每栏顶上一小段细线；没有先后，不编号。 |
-| 现在在做 | 左边一句标题，右边两段：把这些思路写成文章、做成短视频，新出的 AI 工具先自己试。 |
-| 最新内容 | 发布过的文章、视频，新的在前，一条一行。**`latest.items` 是空的时候整段不出现。** 加一条：在 `src/copy.ts` 的 `latest.items` 最前面加 `{ kind, where, title, date, href }`，中英文各加一次。 |
-| 名字的来历 | 全页收尾、最大的一幕：背后一条丝带画，站主的三句自述居中大字（中文是原话），字的正后方有一层柔的暗晕，两侧丝带亮度不变。下面「丝 → Seres → sericus → serico」四个词居中排在一条线上，字越来越大，serico 用丝带的颜色，和首屏字标呼应。四个词在同一条基线上，下面的语种、释义也各自对齐；宽度不到 52rem（平板、手机）时四个词竖排。保留原文对汉语词源「有一种说法」的限定。 |
-| 页尾 | 一幅沙丘远城的画（上半是夜空，城和天光在右下），四边都融进底色；最下面是「Serico © 2026」、语言切换、回到顶部（不写技术栈）。**「在哪找我」这一行现在不出现**（2026-11-26 站主定：先不留 GitHub 地址，以后有域名邮箱再加）：在 `src/copy.ts` 的 `find.links` 里加 `{ label, href }`（中英文各加一次），它就出现在画的左上暗处。 |
-
-## 视觉与阅读体验
-
-设计从名字里的「丝」取材，整页是同一片夜（2026-11-25 起固定深色，不再跟随系统的浅色）。颜色都取自首屏的画，定义在 [global.css](src/styles/global.css)：底色夜空 `#070b1a`（首屏底边是 `#070c20`，下面从这个颜色渐到底色，接缝看不出来），大字暖白 `#f3f0ea`，正文雾灰 `#cdd0e0`，小字 `#8b91ad`；丝带的粉 `#ea91a8` → 金 `#e8c488` → 青 `#74d4c9` 只用在四处：丝线、四步序号的悬停、分工表里当前行（和悬停那一行）的序号和左边短线、最后的 serico。新加的段落只靠字号、细线和留白，没有配图、色块和卡片；编号只有两处：四步（01–04）和五道工序（01–05）。
-
-字体（2026-11-26 站主看过对比图后定）：三种西文字体，各管一摊。**Bodoni Moda 斜体只给 Serico 这个名字**：首屏字标、页脚小字标、「名字的来历」里的 Seres / sericus / serico。**DM Serif Display**（只有 400 一个字重，层次靠字号）管大字：首屏两行、三个数字、各段大标题、四步的步骤名、自述（英文自述用它的斜体，比下面的四个词轻）；序号 01–05 用它的斜体。**Hanken Grotesk** 管首屏以下的正文和所有小字：表头、图注、按钮、语言链接和提示、数字旁的小标签、页脚；情形和三件事的小标题、分工表的工序名用它的 600（中文页这几处的汉字仍是宋体常规）。三级是：大标题 DM Serif Display → 小标题 Hanken 600 → 正文 Hanken 400。中文和拉丁字之间的空格（如「交给 AI」）原样保留，分词时空格单独留在词与词之间，不会被吃掉。中文大字仍用设备上的宋体、中文正文仍用设备上的黑体（苹方等），中文行里夹的 Serico、AI、数字跟着上面的规则走（DM Serif Display 的 `size-adjust` 是 98%，夹在宋体里和汉字一样大）。英文字号：正文 18–18.75px（Hanken 字身高，x 高 0.49em，这样读起来和以前 Jost 的 19–20px 一样大）、行高 1.68，行宽约 60–70 个字符；分工表格子 17px；表头、「仅作演示」、词源下面的小字 14px；段落大标题 31–54px（1440 宽约 54px）；四步的步骤名 21–26px；情形、三件事的小标题和工序名 18–21px（Hanken 600）；英文自述 22–36px 斜体、行高 1.45。中文正文、表格、附注的字号不变（中文 17–18px，附注 15px）。三种字体都通过 Fontsource 打包、随站点加载（只加载拉丁子集，按 `unicode-range` 用到才下载，不连外面的字体服务），许可都是 SIL Open Font License 1.1，版本在 `package.json` 里写死。中文大字（大标题、各段的小标题）先按标点断行，一句放不下再在词与词之间换行（构建时用 `Intl.Segmenter` 分词），不会把「经验」「东西」拆开；短段落用 `text-wrap: balance`。正文每段最后几个词连在一起不拆（中文至少 4 个字、英文 2 个词，`Page.astro` 的 `para`），不会有一两个字或一个词单独掉一行。
-
-**丝线**是首屏以下唯一的滚动动效（[src/scripts/silk.ts](src/scripts/silk.ts)）：一根细线从首屏底缘渐显出来，几道从容的大弧往下走——沿右边页边落下，在「现在在做」和名字那一段之间横着摆过整个页面（从丝带画上方经过）；「三件事」的大标题左边要么不走，要么只走页边外侧三分之一（1280 宽及以上，找路时离这行字留 58px，`silk.ts` 的 `PAD.wide`；2026-11-26 起，1440 宽也因此改成这条走法，原来是在演示视频和「三件事」之间横摆、贴着这行大标题左边落下）；然后从名字左边落下，最后一道整圆弧（半径最大 130px，`silk.ts` 的 `LANDING`；2026-11-27 前是 160px，换字体以后英文宽屏最后一段落在离屏幕边 40px 处，横摆过来拐不过这个弯）顺势落进四个词上方的线，停在 serico（四个词竖排时，它从上面直接落到第一个词，顺着竖线往下）。走法不是写死的：打开页面时等字体就绪（`document.fonts.ready`，最多等 1.5 秒，字体一直不来也照样画）找一次，之后只有窗口宽度变了（或晚到的字体把页面挪动了）才重新找；只改高度（手机工具栏伸缩）不重新找路，只重算画的进度。找路之前只有四个词之间那条静态细线（和没有脚本时一样），线一出现就在最终位置，不会先有后无或跳一下。脚本按页面上文字、视频、按钮的真实位置，在一张粗网格上找一条「弯得少、尽量走在空处」的路线；线本身只取这条路线上的少数几个点（1440 宽约 10 个，相隔约 380px），用向心 Catmull-Rom 拟合成一整条平滑曲线。曲线离东西太近时，整点挪开或补点后整条重新拟合；拐得太急（曲率半径不到 80px）时，去掉或挪动附近的点再整条重新拟合，从不逐点修。净空：离大标题和自述至少 40px（768 宽时页边只有 46px，放宽到 28px），离其他文字 20px、按钮 24px、视频、四步列表和分工表 16px，离屏幕边 12–20px；分栏的段落（情形、三件事、现在在做）整段不穿（不从栏缝里走）。为了让线能从容地横摆过去，「三件事」和名字那一段前面的段间距加大到约 1.5 倍（13–15rem）。找路加拟合一次约 60–190ms（比这台机器慢 4 倍的笔记本上约 0.8 秒）：先用较稀的点，弯不到 80px 就换几种疏密再试，满足了就停；找到哪一条只看页面，不看机器快慢，慢机器上也是同一条线。只有一个保险：整次超过 2 秒（`silk.ts` 的 `LIMIT`）就用已经找到的最好那条。弯的急缓连同落进圆弧的那一下一起量。窗口拖动时等停下来才重算。字体迟到时（1.5 秒兜底已经画了一次），字体到了只在四个词的位置真的变了时才再找一次。页边窄到走不出来时（手机），只画四个词旁边那条竖线；768 宽中英文、820 宽中文是完整的线；820 宽英文（演示段大标题几乎占满一行，两边留不出净空）和 834、900、960、1112 宽找不到路，也只画那条线。`.night` 上的 `data-silk` 写着这次是完整的还是只画了线、用了几个点、最急的弯多大、花了多少毫秒，`data-silk-runs` 是打开以来找了几次路。画的进度跟着屏幕走：线画到哪，大致就在屏幕从上往下 75% 的位置；四个词上方那条线进入这个位置就开始画，再滚大约三分之一屏画完。开了「减少动态效果」时整根直接显示；没有脚本时四个词之间有一条静态细线（CSS），内容照样都在。除了丝线、首屏的光、演示视频和跟着视频亮起的那一行，页面上别的东西都不动。
-
-两幅画在 `public/art/`：`band.webp`（「名字」背后的丝带，手机用 `band_tall.webp`，现在还是从首屏的画裁出来顶着的）、`ending.webp`（页尾的沙丘远城，手机用 `ending_tall.webp`，2026-11-26 换成了专门画的新图；原图和原来的首屏裁图备份不在本仓库里）。换画只换这些文件，页面只认文件名，四边用遮罩融进底色；换画以后要重新确认压在画上的字对比度够（≥ 4.5:1）。
-
-首屏插画在 `public/hero/`：`hero_wide.webp`（宽屏）、`hero_tall.webp`（宽高比小于 3:4 的手机），这两张图的草稿和生成脚本不在本仓库里。上面的光是 [src/scripts/sky.ts](src/scripts/sky.ts) 用 canvas 画的，丝带、驼队、城市的位置是照两张画描的坐标，**换了画就要重描**。
-
-### 首屏的驼队动画
-
-首屏画上沙脊那一队骆驼会走（[src/scripts/caravan.ts](src/scripts/caravan.ts)，和天上的光画在同一块 canvas、同一个动画循环里）：沿着画里那条金色的路，来回拐着走到右边远处的城，越远越小、越淡，最后只剩几点灯火融进城里；第一队快走到第一个回头弯时，左边沙脊背后先亮起一片暖光、沙脊勾出一道金边、几颗灯火往上飘，接着一支更气派的队伍（13 头，三四头一簇，簇和簇之间留空）翻上沙脊，领头的驮货上飘起一条长长的丝带（玫瑰金，尾梢带青，和天上的丝带同一种颜色）；每支驼队踩过的路和沙地都会亮起来，身后拖着一条慢慢暗下去的光带；之后普通的、气派的轮流接上，一直循环。
-
-走得慢而稳，是有意的（驮着货一路走到，不是赶路）：近处每秒走 12 个图片像素（画上的骆驼高 20 像素、约合 2.1 米，折下来约每秒 1.3 米，是驮货骆驼平常的步速），四条腿各落一次地约 1.3 秒。第一队约 84 秒到城；带丝带的第二队（气派一队）在开页后第 27 秒出发：大屏上约 24 秒时沙脊背后亮起预告的光，约 30–31 秒头一头翻上沙脊，之后每 55 秒来一队（约 86 秒、141 秒……普通的、气派的轮流）。窗口小、字挡住路的起点时，新队要走过字后面那一段才露头，所以晚几秒（1440×900 中文约 33 秒，1366×768 中文约 39 秒）；不让它提早出发来补，是因为各队之间隔多远在每种窗口都得一样，不然丝带会压到前一队的队尾。路上同时最多三队，而且只在交接的一小会儿：最老的一队正在城那头化成灯火，最新的一队刚翻上沙脊，中间只有一队。想让第二队早点或晚点出来，改 `caravan.ts` 的 `SECOND_AT`（开页后第几秒出发，约 3 秒后翻上沙脊；再早 3 秒，它的丝带就会压在前一队的队尾上；现在这个数，丝带尾梢在第 74–76 秒擦过前一队最后一头的边、第 85–86 秒从远处一头很小的骆驼前面飘过，要一点不碰得改成 33，头一头约 36 秒才翻上来）；想改之后各队的间隔，改 `NEXT_AT`（上一队走完全程的几成时下一队出发）；想整体快一点或慢一点，改 `SPEED`（步子会跟着变，脚不会打滑）。
-
-- **怎么做的**：画上原来的驼队不动，动画开始的头 0.8 秒，在原位置盖一块「没有骆驼的沙脊」补丁（同一块补丁也抹掉路上那串很小的静止骆驼；路上原有的小灯点留着），换成程序画的骆驼：骆驼的身子是从画上抠下来的那六头的剪影（放大三倍存，轮廓抹顺，六头的深浅拉齐成同一种深红褐），腿是程序画的。路线、补丁、前面挡住路的那一小块沙丘，都按图片像素存，页面按图片实际铺放的位置换算（和 `sky.ts` 一样是 `object-fit: cover`）。首屏插画没加载完之前驼队不出场（不然补丁和骆驼会先出现在一片空底色上）。
-- **腿和步子**：骆驼是顺拐走（同侧的前后腿一起迈，前脚比后脚晚落地十分之一步），每只脚三分之二的时间踩在地上，抬脚很低。腿从身子里面高处摆（那一截被身子挡着），所以肚子以下只是微微前后倾；撑地的时候是直的，往前迈的时候才在膝盖（前腿）和飞节（后腿）处弯一下。脚落地以后钉在沙上不动，身子从它上面走过去：步幅是按速度和步频算出来的（`REACH`），所以不打滑。腿是上粗下细的一条、带一个扁扁的脚掌，远侧的两条腿细一点、浅一点、落脚点高半个像素。每头骆驼各走各的步子（小一点的步子快一点），整队不齐步。身子随步子有很小的起伏（0.3 像素）。腿根的位置（`bodies.json` 的 `hip`、`shoulder`）是对着原画一头一头量的。
-- **踩过的地方有光**（2026-11-26 加，寓意「走到哪，亮到哪」）：驼队踩过的金路和紧挨着路的沙地会亮起来，颜色是深一点的琥珀金。最显眼的是跟着队伍走的那一片光（不放大也要一眼看得出，要的就是「一走一过的光」）：队伍脚下的路本身亮成一条琥珀金的光带，路下面的沙坡上铺开一小片淡一些的光；队伍走过去以后，两三个身位之内凉下来，只剩贴着路的一条淡淡的暗金，再慢慢暗回原样（越早踩过的越暗，没有一段一段的台阶）。两队都有，朴素的一队也一样。过回头弯时弯两边的路都亮（都踩过），但光带贴着路、压得很扁，两臂之间的沙坡是暗的。新一队翻过沙脊之前，还没踩过的路不亮；到城那头，光带跟着驼队一起淡成灯火。它不是往画上盖一层颜色，而是把那块沙地本身提亮：程序在素材加载后、浏览器空闲时（最晚 2 秒；不放在动画帧里算，免得拖住开场那几帧）取一次画上路两边的沙地（连同补丁），驼队等它算好才出场（第一队的光从出场那一刻就在）；只在驼队真要走、动画在跑的时候才取（开了「减少动态效果」、被字挡住不走的时候不取；之后点了播放或窗口变了再补取），而且只从正在显示的那张画取（同一个 `<img>` 在宽图和竖图之间换了就作废重取），算好「被灯照到」时每个像素加多少暖金（暗处多提一点，加上去的颜色整体按比例收住，亮度不超过 `CAP`、任何一个颜色通道都不溢出，所以只会变成更亮的金、不会发白），存成「这块沙地完全被照亮的样子」；每帧按光带的形状把它盖在画上，光有几成强就盖几成，亮起来的地方仍是画上原有的沙纹。（不能直接「往画上加亮」：canvas 盖在画上面，没画东西的地方是空的，往空的地方画颜色只会把底下的画盖住，不会和它相加——以前这样做，亮的金路反而被盖成一条发黑的带子，补丁的边也会在光里显出一道直线。）光带是沿路排的一串柔和的扁椭圆（按远近压扁，越远越窄越淡，越往后越窄），先画在路前面那块沙丘（`occ_*.webp`）后面，路在沙脊背后的那一段不亮；那块沙丘靠右的一头是在同一面沙坡上切出来的直线、不是画上真有的边，所以这一头照着旁边沙坡的样子也亮起来（同一条光带盖在沙丘自己的像素上），越往左、路越沉到沙脊后面就越暗（`route.json` 里这块沙丘的 `lit`：从哪起亮、到哪全亮），切口上没有一边亮一边暗的线；两队的光带交叠处最多和一条一样亮；靠近字时淡掉，和别的光一样不进字框。朴素的一队光带窄一些，最后一头走过以后约 24 秒暗完；气派的一队宽一些，约 40 秒暗完（`caravan.ts` 的 `BEAM`：宽度 `r`、亮度 `gain`、暗完的秒数 `fade`；`FLAT` 是压扁的比例，`TINT` 是光的颜色，蓝少一点：夜里的沙是紫的，光里蓝一多，照亮的沙坡就发粉）。跟着队伍走的那片光由两个数管：`HOT` 是路本身亮成琥珀金的程度（`by` 浓淡、`r` 路两边各几个像素；画上的金路已经接近它自己颜色的最亮，光带几乎加不上去，所以把路和两边几个像素往灯笼的金色 `HOT_GOLD` 上靠，最亮也只到这个金色、不会发白）；`POOL` 是沙坡上那一小片（`strength` 浓淡、`tall` 高矮、`lasts` 队尾过后几秒收掉；沙坡上故意比路上淡，照足了是一整块发白的板）。想整体淡一档：`HOT` 改成 `{ by: 0.8, r: 5.5 }`、`POOL.strength` 改成 0.45。每头骆驼脚下另有一小片灯笼照在地上的光，画在骆驼下面，腿是压在光上的深色剪影。不走的时候没有光，就是原画。
-- **驼队的光一律是「盖上去」的，不是「加上去」的**：灯笼、脚下的光、沙脊背后的预告光、扬起的沙、丝带，都按各自的透明度盖在画上。canvas 上有补丁、骆驼的地方是实的，别处是空的；用相加的办法，同一片光在实的地方会比在空的地方亮，补丁的边就显成一条硬线，叠在一起的光还会烧成白色。盖上去，光到哪里都一样，最亮也只是它自己的颜色（灯笼是橙色带一点暖金的心）。灯笼都挂在脖子上方、货包顶上一点；画上有两头的灯是低的（一盏在两头骆驼之间、一盏在领头骆驼脸前），第一队从画上的位置起步、走起来再提到和别的一样高（`bodies.json` 的 `lanternAt` 是画上的位置，`lantern` 是走起来以后的）。天上的光点只顺着丝带流；以前另有两串不在丝带上的——一串从驼队沿沙丘飘向城，一串从丝带下面贴着地平线滑向城——落在暗处像零星的流星，都已经去掉（`sky.ts` 里用 `gone` 记着去掉了几颗，好让星星留在原来的位置）。
-- **什么时候不动**：没有脚本、开了「减少动态效果」、点了暂停、滚出首屏、标签页不在前台时，驼队和流光一起停（或一起不出现）；没出现时看到的就是原画，驼队在原位。暂停后再播放，从停下的地方接着走；暂停时改窗口大小，画布按停下那一刻重画一帧，不会退回原画。
-- **避开字**：每次字体加载完、窗口大小变了、语言提示出现或关掉，`Page.astro` 都重新量一遍首屏上字和按钮的位置（换算成 canvas 上的位置，首屏缓慢推近的两头都算进去）。路要是从字底下过，新一队就改在字后面那段沙脊、从沙脊背后升上来；要是连画上原来那队站的地方都压着字，就不走、保持原画。丝带靠近字会整条淡下去。`.hero` 上的 `data-caravan` 写着这次是 `walks` 还是 `stays`。
-- **手机竖屏和竖着的平板（`hero_tall.webp`）也走**（2026-11-27 加）：竖图上那队骆驼沿前景沙丘的脊线走，新来的队伍从画的左边外面走进来，过了沙丘顶不沉下去，顺着同一条天际线往右下走到鞍部，再沿右边那座沙丘的顶往右，从屏幕右边走出去；同一队过约 5 秒在远处那条亮路的下头从沙丘后面升上来，头数、普通或气派、先后顺序都和近处一样，沿画上的亮路往左、回头往右上、再回头往左走向城边，过了最后一个回头弯骆驼和灯笼一起淡下去，离城边还有一小段时就没了，像走进了城里的灯火；脚下一样有跟着走的光（远处淡一些）。（2026-12-06 改：原来走到沙丘顶就沉到背面、再在远处的亮路上化成灯火进城。手机上画只露出中间一段，沙丘顶正好在屏幕中间，每头骆驼只露十几二十秒、只走半个屏幕；远处的灯火只有一两个像素，混在画上的灯点里看不出来。现在每头骆驼在手机上露 35–50 秒，从屏幕左边走到右边，任何时候屏幕上都有骆驼。同一天又把远处那段接了回来，见下面「远处那段」。）和宽图不一样的地方：
-  - **画是挂在字上的**。竖屏时字块从屏幕底往上排，多高要看语言和读者的字号（应用内置浏览器放大字号时，三个数字那几行会变高）；画要是照屏幕摆，第一行字在多数手机上正好压在沙脊上，驼队没地方走。所以竖屏（宽高比不超过 3:4，和换竖图是同一个条件）时画照字摆：`.hero` 的第二行网格正好是字块，`.scene` 放进这一行，从「字标和两行字之间那道空的正中」开始、到首屏底边为止；里面的画按「沙脊以下的部分正好填满这一块」定大小（`--ridge` 是沙脊那条线在画上的高度比例；这样盖不到首屏顶或两边时再放大）。于是不管什么手机、什么字号，沙脊都落在那道空的正中，驼队就在这道空里走，字标也总在画上同一个位置。首屏的暗色罩子竖屏时从 `.scene::after` 挪到 `.hero::after`，仍照屏幕铺。竖屏的推近以沙脊那条线为中心、不上下挪（`--drift-y` 为 0），驼队不会被推近带出那道空。那道空（`--gap`）手机上是 60–72px，竖着的平板是 88px 和屏宽 9.5% 里大的那个：要装得下骆驼、灯笼和脚下的光（合起来约为画高的十五分之一）。改字标的字号或行高，`.scene` 的 `top` 里那两个数（0.92、0.107）要跟着改；改完用各种手机宽度、中英文、放大字号各看一遍。
-  - **仍然不压字**。`Page.astro` 每帧按推近当时的位置告诉驼队字在哪（`now`）；万一骆驼或光有哪一部分落进某一行字的范围（屏特别矮、字号特别大），那一部分不画，像从一堵矮墙后面走过，任何时候都不会画到字的上面或底下。画上那队要是有一半以上被字挡住，就不走、保持原画（`data-caravan` 为 `stays`；现在的排版下，320–430 宽的手机、竖着的平板、字号 100%–150% 都走）。远处那段亮路在字标右边，离字标的右边缘还有约 70 像素（390 宽的手机），离语言切换也远；`caravan.ts` 里「路的远段碰到字就提前收掉」（`stopAt`）留着：哪种排版下远处的骆驼会碰到字，就在碰到之前化掉。
-  - **字按墨迹量**。竖图上一行字的范围按字的墨迹算（最高的字顶到最低的字底），不按整行的行框（行框上下各多出一截）；用字体自己的度量、再按这一行实际画出来的高度折算，所以浏览器把字放大了也量得准。宽图照旧按行框。
-  - **队伍小一些**：普通一队 5 头、气派一队 8 头，气派一队不带丝带（沙脊短，上面就是字标，丝带往上飘会进字标）。骆驼身子用的还是宽图抠的那六格，放大 1.25 倍（竖图上画的骆驼大一些，`route.json` 的 `unit`）。
-  - **路线逐点写了大小**（`route.json` 竖图每个点的第 4 个数）：竖图的路线走在前后几座沙丘的脊线上，远近不按「离地平线多高」排，大小不能像宽图那样按它算。
-  - **远处那段**：路线过了画外（x=1100）以后绕到沙丘后面（看不见的一段），在远处亮路的下头（x≈736）升上来，接着沿亮路走到城边（x≈714）。远处的骆驼画得比按远近该有的大：按远近那里只有画上近处骆驼的 0.24–0.12，手机上只有 2–4 像素，认不出来；现在是 0.46–0.35（刚冒头时约大一倍，到城边约大两倍），手机上高约 5–7.5 像素（320 宽的手机约 5–6.5 像素，字号放大三成时约 6–8 像素，竖着的平板约 7–10 像素），看得出骆驼和灯笼，又不比近处的大、不显得浮在画上。远处它们走得和自己的大小成比例（近处是按 `DEPTH` 少减一些），所以步子和近处一样稳，不会像在跑；每头在远处走约 30 秒。脚下的光远处淡一些（`FAR_LIGHT`）。
-  - **走出屏幕到远处冒头隔多久**：骆驼连同灯笼整个走出屏幕右边（`EXIT_AIR`，按这一次的屏幕宽算）以后，画外那段和沙丘后面的大半段跳过去，`FAR_AFTER` 秒后从远处的沙丘后面开始升上来。实测从一头骆驼最后一点离开屏幕到它在远处开始冒头约 4–5.5 秒（手机），竖着的平板约 4–5 秒。新队出发的间隔只按近处那段算（`cycle`），远处那段是在下一队走近处时走的，所以近处的节奏和以前一样。
-  - 开页时跟在后面的头一队正好还在画外（`enter`），约 20 秒后从屏幕左边走进来；之后每隔约 50 秒来一队（普通的、气派的轮流），一队走完近处那段约 96 秒（大半在画外），再在远处走约 30 秒。手机上一头骆驼从屏幕左边走到右边约 35–50 秒，一队从头到尾经过同一个地方，5 头约 15 秒、8 头约 22 秒（骆驼身子随机挑，每队略有不同），所以前一队还没走完下一队就进来了；前一队最后一头和下一队领头在画上隔约 290 像素，手机屏幕上约 140–190 像素，不挤在一起。屏幕右边不淡出，骆驼和光直接走出屏幕，和左边进来时一样。画布的像素比最多按 2 算（`sky.ts`）。
-  - 竖图的补丁 `patch_tall.webp` 抹掉的是那 5 头骆驼、牵骆驼的人和 6 盏挑灯，沙脊上那道橙色的光留着，灯雾减半；竖图没有前景遮挡图（近处的路一直在天际线上；远处的骆驼是从沙丘后面「升」上来的，用的是骆驼只画地面线以上那部分的办法，不用遮挡图）。
-- **首屏推近**：`Page.astro` 里 `.drift` 的 `--drift-from`、`--drift-to`、`--drift-x`、`--drift-y` 和 `transform-origin` 是唯一的出处，`@keyframes drift` 和驼队都从这里读（驼队要在推近把它裁掉之前化成灯火）。改推近只改这几个数（竖屏另有一组：中心在沙脊线上、`--drift-y` 为 0，见上一条）。
-- **素材**：图在 `public/hero/caravan/`（骆驼身子 `bodies.webp`、补丁 `patch_*.webp`、前面那块沙丘 `occ_*.webp`；宽屏用到的三张一共约 26 KB；竖屏用 `bodies.webp` 和 `patch_tall.webp` 两张，约 21 KB），数据在 `src/scripts/caravan/`（`route.json` 路线、`bodies.json` 每头骆驼的脚底、腿根、腿色、灯笼位置（走起来的和画上的）和贴图放大的倍数 `res`、`patch.json` 补丁位置）。
-- **换了首屏的画以后**：补丁、路线和前面那块沙丘、骆驼身子都要照新画重做（路线上的点要照新画重标，灯笼位置是手量的，也要重量），再替换上面两个文件夹里的同名文件。生成这些素材的脚本不在本仓库里。
-
-首屏以下第三段的演示视频在 `public/cover/`（中英各一条横版，约 0.7 MB，配一张封面图），是用代码做的，画面和出片脚本不在本仓库里；换视频只换 `public/cover/` 里的同名文件。
-
-首屏的光和演示视频都有暂停按钮（WCAG 2.2.2），只在滚到眼前时才动；开了「减少动态效果」就不自动动，访客自己点「播放」才动。原来的丝带 [Ribbon.astro](src/components/Ribbon.astro) 现在没用上，留着备用。
-
-## 在本地打开
-
-准备 Git、Node.js（项目声明最低版本为 22.23.4）和 npm。首次接手时运行：
-
-```bash
+```sh
 git clone https://github.com/bestserico/serico.ai.git
 cd serico.ai
 npm ci
-npm run dev
+npm run dev       # local dev server
+npm run build     # static build into dist/
+npm run preview   # serve the built dist/
 ```
 
-打开终端显示的地址，默认是 `http://localhost:4321/`。首页是英文版，直接访问 `/zh/` 可以检查中文版。要看语言提示，把浏览器的首选语言调成中文再打开 `/`；看过一次又关掉了的，在开发者工具里删掉 `localStorage` 的 `serico:lang-hint`。交付前按 Ctrl+C 停止开发服务，再预览实际要发布的版本：
+## Project layout
 
-```bash
-npm run build
-npm run preview
-```
-
-构建成功后，`dist/index.html` 和 `dist/zh/index.html` 分别对应英文和中文首页，`dist/en/index.html` 是 Astro 生成的跳转页（跳到 `/`）。
-
-## 改哪里
-
-| 想改什么 | 文件 |
+| Path | What it is |
 | --- | --- |
-| 定位、数字、情形、四步、演示引导语和分工表、三件事、自述、近况、英文译文、页尾联系方式 | [src/copy.ts](src/copy.ts)。例如更新「现在在做」，分别修改 `copy.zh.now.body` 和 `copy.en.now.body`。分工表的行要和演示视频里的工序一一对应（每道 3 秒，`Page.astro` 的 `STAGE_SECONDS`）；视频重出改了时长，这里跟着改。 |
-| 排版、栏目顺序、手机布局、段与段的间距（`.night` 里的 `--act`、`--lead`） | [Page.astro](src/components/Page.astro)，两种语言都会生效。 |
-| 丝线怎么走、怎么画 | [src/scripts/silk.ts](src/scripts/silk.ts) |
-| 「名字」背后和页尾的画 | 换 `public/art/` 里同名的四个文件 |
-| 首屏插画、动的光、驼队、暂停按钮 | 插画换 `public/hero/` 里的图；光在 [sky.ts](src/scripts/sky.ts)；驼队在 [caravan.ts](src/scripts/caravan.ts)（换画要重跑的脚本见上面「首屏的驼队动画」）；排版、推近和暂停在 [Page.astro](src/components/Page.astro) 的 `.scene`、`.drift`、`.motion-toggle` |
-| 演示视频 | 换 `public/cover/` 里的同名文件（画面和出片脚本不在本仓库里）；表跟着视频走的逻辑在 [Page.astro](src/components/Page.astro) 末尾的脚本里 |
-| 链接分享卡片（贴到聊天和社交平台时显示的图） | 换 `public/og/` 里同名的两张 1200×630 JPEG（`serico_en.jpg` 给 `/`，`serico_zh.jpg` 给 `/zh/`，每张不超过 300 KB；生成模板不在本仓库里）；图的文字说明在 [src/copy.ts](src/copy.ts) 的 `share.alt`，标签在 [Base.astro](src/layouts/Base.astro)。 |
-| 全站配色、字体与链接样式 | [global.css](src/styles/global.css)。字体文件和页面元信息在 [Base.astro](src/layouts/Base.astro)。 |
+| `src/copy.ts` | Every word shown on the site, once per language. Change wording here only. |
+| `src/pages/index.astro`, `src/pages/zh/index.astro` | The two pages; each renders `Page` with its language. |
+| `src/components/Page.astro` | The page layout, its styles, and the script that starts the moving parts. |
+| `src/layouts/Base.astro` | `<head>`: title, description, canonical and `hreflang` links, Open Graph and X cards, font faces. |
+| `src/styles/global.css` | Site-wide styles. |
+| `src/scripts/sky.ts` | Light over the opening painting: sparks along the ribbons, stars, lanterns, city glow. |
+| `src/scripts/caravan.ts` | The caravan that walks the road in the opening painting. |
+| `src/scripts/caravan/*.json` | Route, body and patch data for the caravan. |
+| `src/scripts/silk.ts` | The thread that draws itself down the page as you scroll. |
+| `src/scripts/hint.ts` | The language suggestion under the language link. |
+| `public/hero/` | Opening paintings (wide and tall) and the caravan sprites. |
+| `public/art/` | The two paintings further down the page (wide and tall versions). |
+| `public/cover/` | Demo video and its poster, one per language. |
+| `public/og/` | Link-preview cards (1200×630), one per language. |
+| `astro.config.mjs` | Site URL and the `/en` redirect. |
 
-## 交付时怎么验收
+## How it works
 
-在生产预览里逐项检查。键盘、页面语言和放大阅读的检查方法可参考 [W3C WAI Easy Checks](https://www.w3.org/WAI/test-evaluate/easy-checks/)。
+**Opening scene.** A painted picture (a wide one, and a tall one for portrait screens) sits under a
+canvas. `sky.ts` maps positions in the picture's own coordinates onto the screen the same way CSS
+`object-fit: cover` places it, and draws moving light on top. `caravan.ts` draws on the same canvas
+in the same animation frame: the camels' bodies are cut from the painting and only the legs are
+drawn. Positions of the text are measured on the page so the caravan keeps clear of the words; if
+there is no room, the painted caravan is left as it is.
 
-- [ ] 直接打开和刷新两个语言地址都能读到完整内容。点击「中文」进入中文页，点击「English」回到英文页。打开旧地址 `/en/` 会到 `/`。
-- [ ] 浏览器首选中文时打开 `/`，右上角语言链接下面出中文提示，不挡字标；点关闭后刷新不再出现。浏览器首选英文时打开 `/` 不出提示。
-- [ ] 在手机宽度下读完开场自述和四个词源，文字没有被裁切。桌面浏览器放大到 200% 后，正文和链接仍可读、可用。
-- [ ] 只用 Tab 和 Enter 就能切换语言、走到分工表的五个工序名并让视频跳过去，并能看清当前焦点。
-- [ ] 演示视频播到哪道工序，分工表亮哪一行；点第 4 行，视频落在第 9 秒（第 4 道开头），原来在播就接着播、暂停就还停着。开「减少动态效果」刷新，表是普通的静态表。
-- [ ] 首屏三个数字各点一次（也用 Tab 走到再回车），分别到「情形」「四步思路」「演示视频」，前两段大标题上面留着空、不贴顶，演示那段大标题和视频一起进屏幕。
-- [ ] 页面和生成的 HTML 里搜不到 `foreign trade`、「科班」「读作」`Say it`、`trained programmer`。
-- [ ] 切换系统深浅色，页面都是深色，正文与链接清晰可辨。首屏的字压在插画上仍然看得清；往下滚，丝线跟着画出来，不压任何字、视频和按钮，最后停在 serico；首屏和演示视频各点一次「暂停」都会停、按钮变「播放」。开启「减少动态效果」并刷新，两处都不自己动。
-- [ ] 查看生成的 HTML，中文页的 `lang` 为 `zh-Hans`，英文页为 `en`；两页的描述使用各自语言，canonical 链接指向各自的正式地址，`x-default` 指向英文 `/`，`og:locale` 分别是 `en_US`、`zh_CN`。
+**Silk thread.** `silk.ts` looks for a route down the page that touches no text block, video or
+button (a dynamic-programming search on a coarse grid), fits a smooth curve through points on that
+route, and reveals it as the visitor scrolls. It is recomputed only when the width changes or a late
+font moves the page. On narrow screens with no free route, only the short line at the end is drawn.
 
-## 发布到 GitHub Pages
+**Motion.** The opening animation and the demo video each have a pause button, and both run only
+while they are on screen. With `prefers-reduced-motion: reduce` nothing moves on its own and the
+thread is shown in full.
 
-仓库的发布流程监听 `main`。首次配置时，在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。改动合入 `main` 后，在 **Actions → Deploy to GitHub Pages** 查看构建与部署结果；成功后打开页首的两个正式地址复查。本站用自己的域名 `serico.ai`（在 Cloudflare 买的，DNS 也在 Cloudflare），在仓库 **Settings → Pages → Custom domain** 里填；用 GitHub Actions 发布时不需要 `CNAME` 文件。Astro 的 `site` 已配置为 `https://serico.ai`。DNS 怎么配见 [GitHub 官方：管理自定义域名](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)。[仓库发布流程](.github/workflows/deploy.yml) · [Astro 官方部署指南](https://docs.astro.build/en/guides/deploy/github/)
+**Language hint.** When the browser's preferred language (`navigator.languages`) is the other one
+the site offers, `hint.ts` shows a one-line note under the language link. It never redirects.
+Closing the note, pressing Esc, or choosing a language by hand stores `serico:lang-hint` in
+`localStorage`, and the note is not shown again in that browser.
 
-文档结构参考 GitHub 对项目用途和入门说明的建议，以及社区指南中用具体命令和预期结果帮助新协作者上手的做法。[GitHub README 文档](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) · [Make a README](https://www.makeareadme.com/)
+**`/en/` redirect.** English used to live at `/en/`. `astro.config.mjs` redirects `/en` to `/`;
+with static output Astro writes `dist/en/index.html` as a meta-refresh page.
+
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site with
+`withastro/action` and publishes it with `actions/deploy-pages`. It can also be run by hand from
+the Actions tab. The custom domain is set in the repository's Settings > Pages.
